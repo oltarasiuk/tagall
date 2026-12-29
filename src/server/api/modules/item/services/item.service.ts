@@ -485,6 +485,7 @@ export async function GetNearestItems(props: {
     ctx,
     embedding: itemEmbedding,
     limit: input.limit,
+    excludeItemId: input.itemId,
   });
 
   const nearestUserItems = await ctx.db.userToItem.findMany({

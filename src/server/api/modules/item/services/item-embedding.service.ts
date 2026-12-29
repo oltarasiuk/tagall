@@ -4,17 +4,22 @@ export const GetNearestItemsIds = async (props: {
   ctx: ContextType;
   embedding: number[];
   limit?: number;
+  /** The item being compared, which is its own nearest neighbour. */
+  excludeItemId?: string;
 }): Promise<string[]> => {
-  const { ctx, embedding, limit = 10 } = props;
+  const { ctx, embedding, limit = 10, excludeItemId } = props;
 
   const result = await ctx.db.$queryRaw<{ id: string }[]>`
     SELECT id
     FROM "Item"
     ORDER BY (embedding <-> ${JSON.stringify(embedding)}::vector)
-    LIMIT ${limit + 1};
+    LIMIT ${excludeItemId ? limit + 1 : limit};
   `;
 
-  return result.map((row) => row.id).slice(1, result.length);
+  return result
+    .map((row) => row.id)
+    .filter((id) => id !== excludeItemId)
+    .slice(0, limit);
 };
 
 export const GetItemEmbedding = async (props: {
