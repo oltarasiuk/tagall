@@ -1,5 +1,6 @@
 import { getServerAuthSession } from "../../server/auth";
 import { redirect } from "next/navigation";
+import { ProviderAttributionFooter } from "../_components/shared/provider-attribution-footer";
 
 export default async function PublicLayout({
   children,
@@ -11,5 +12,10 @@ export default async function PublicLayout({
     redirect("/home");
   }
   
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <ProviderAttributionFooter />
+    </>
+  );
 }

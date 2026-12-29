@@ -1,3 +1,4 @@
+import { env } from "../../../../../env";
 import { providerRegistry, type ProviderRegistryType } from "../providers";
 import { PROVIDER_NAMES, type ProviderNameType } from "../types/provider.type";
 
@@ -21,7 +22,7 @@ export const PROVIDER_ATTRIBUTION = {
     label: "TMDB",
     url: "https://www.themoviedb.org/",
     notice:
-      "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+      "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.",
     showInFooter: true,
   },
   anilist: {
@@ -108,15 +109,35 @@ export type ActiveProviderAttributionType = ProviderAttributionType & {
   provider: ProviderNameType;
 };
 
+/** The TMDB adapter is registered under `imdb`, the namespace of its ids. */
+const ADAPTER_NAME_OVERRIDES: Partial<Record<ProviderNameType, ProviderNameType>> =
+  { tmdb: "imdb" };
+
+/**
+ * Artwork sources have no search adapter, so the registry cannot tell whether
+ * they are reachable: that follows from their credentials. MangaDex needs none.
+ */
+export function getEnabledImageProviders(): ProviderNameType[] {
+  const providers: ProviderNameType[] = ["mangadex"];
+  if (env.FANART_TV_PERSONAL_API_KEY ?? env.FANART_TV_PROJECT_API_KEY) {
+    providers.push("fanart-tv");
+  }
+  if (env.STEAMGRIDDB_API_KEY) providers.push("steamgriddb");
+  return providers;
+}
+
 /**
  * Only providers that are actually reachable are credited: a footer listing a
  * source whose key is missing would claim a data origin the app never used.
  */
 export function getActiveProviderAttributions(
   registry: ProviderRegistryType = providerRegistry,
+  imageProviders: ProviderNameType[] = getEnabledImageProviders(),
 ): ActiveProviderAttributionType[] {
   return PROVIDER_NAMES.filter(
     (provider) =>
-      PROVIDER_ATTRIBUTION[provider].showInFooter && registry.isEnabled(provider),
+      PROVIDER_ATTRIBUTION[provider].showInFooter &&
+      (registry.isEnabled(ADAPTER_NAME_OVERRIDES[provider] ?? provider) ||
+        imageProviders.includes(provider)),
   ).map((provider) => ({ provider, ...PROVIDER_ATTRIBUTION[provider] }));
 }

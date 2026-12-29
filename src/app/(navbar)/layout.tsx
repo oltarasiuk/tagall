@@ -4,6 +4,7 @@ import LoadingPage from "../loading";
 import { api } from "../../trpc/server";
 import { getServerAuthSession } from "../../server/auth";
 import { redirect } from "next/navigation";
+import { ProviderAttributionFooter } from "../_components/shared/provider-attribution-footer";
 
 export default async function RootLayout({
   children,
@@ -20,6 +21,7 @@ export default async function RootLayout({
     <>
       <Navbar>
         <Suspense fallback={<LoadingPage />}>{children}</Suspense>
+        <ProviderAttributionFooter />
       </Navbar>
     </>
   );

@@ -98,6 +98,8 @@ The Google OAuth redirect URI for local development is
 | [MangaDex](https://mangadex.org/) | manga covers | none |
 | [SteamGridDB](https://www.steamgriddb.com/) | game artwork | API key |
 
+The app credits the enabled sources, with links and required notices, in the page footer.
+
 ## License
 
 [MIT](LICENSE)
